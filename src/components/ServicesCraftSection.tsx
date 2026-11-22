@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BakeryConfig } from '../types/bakery';
-import { CulinaryVideoPlayer } from './CulinaryVideoPlayer';
 
 interface ServicesCraftSectionProps {
   config: BakeryConfig;
@@ -35,37 +34,6 @@ export const ServicesCraftSection: React.FC<ServicesCraftSectionProps> = ({ conf
     <section className="relative z-10 py-16 sm:py-24 border-b border-stone-200 dark:border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-          {/* Editorial Storytelling Media */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex"
-          >
-            <div className="relative w-full min-h-[320px] lg:h-full rounded-xl overflow-hidden border border-stone-200 dark:border-white/10 bg-[#181614]">
-              <CulinaryVideoPlayer
-                src="/assets/aistudio/padaria_RM_doce_cantinho_e494cad2_37ffc1a6.mp4"
-                poster={config.storyImage}
-                title="Apresentação da RM Padaria Doce Cantinho no São Jorge"
-                accentColor={config.accentColor}
-                initialUnmuted={true}
-                hideControls={true}
-                videoClassName="absolute inset-0 w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-              />
-              <div className="pointer-events-none absolute bottom-0 inset-x-0 p-6">
-                <p className="text-xs text-[#E7E5E4]/80 mb-1">Ofício de Padaria</p>
-                <p className="font-display text-2xl font-semibold text-[#F5F2EB]">
-                  {config.storyHeadline}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
           {/* Editorial Numbered Services List */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p

@@ -3,7 +3,8 @@ export type MenuCategory =
   | 'Pães'
   | 'Bolos & Folhados'
   | 'Café Regional'
-  | 'Encomendas';
+  | 'Salgados Variados'
+  | 'Sobremesa';
 
 export interface MenuItem {
   id: string;

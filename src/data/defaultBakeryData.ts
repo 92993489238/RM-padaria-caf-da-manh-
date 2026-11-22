@@ -30,15 +30,14 @@ export const DEFAULT_BAKERY_CONFIG: BakeryConfig = {
 export const DEFAULT_MENU_ITEMS: MenuItem[] = [
   {
     id: 'pao-frances-crocante',
-    name: 'Bom dia, meu cliente! Fique à vontade e faça seu pedido',
-    category: 'Pães',
+    name: 'RM Padaria chegando no alta da culinária amazonense',
+    category: 'Café Regional',
     subtitle: 'Casca fina e dourada · Miolo leve',
     description:
-      'Produto bem embalado, seu gosto preservado.',
+      'Vem provar nossas especiarias deliciosas do São Jorge.',
     price: '',
     unitLabel: 'Unidade / Cento',
-    image: '/assets/aistudio/__Cozy_Coffee_Date_cadc07f6.jpg',
-    videoUrl: '/assets/aistudio/People_buying_products_at_bakery_96cd6861_509b78a7.mp4',
+    image: '/assets/aistudio/3D_billboard_displaying_food_15333aa5_2K_d8141144.png',
     featured: true,
   },
   {
@@ -56,17 +55,14 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'bolo-macaxeira-regional',
-    name: 'Bolo de Macaxeira Cremoso',
+    name: 'Seu panettone de padaria feito com amor e sabor',
     category: 'Bolos & Folhados',
     subtitle: 'Receita regional · Textura cremosa',
     description:
       'O preparo ideal da macaxeira fresca e o toque dourado de forno, trazendo o sabor tradicional das manhãs do bairro de São Jorge e de todo o Amazonas.',
     price: '',
     unitLabel: 'Fatia ou Inteiro',
-    image: '/src/assets/images/menu_bolo_macaxeira_1794763144078.jpg',
-    videoUrl:
-      '/assets/aistudio/Prepara__o_de_bolo_de_macaxeira_cf663695_40dc33a9.mp4',
-    muteAudio: true,
+    image: '/assets/aistudio/_metaads__hyperrealistic__3drend__83e3ad6f_2K_10b1d1a9.png',
     featured: true,
   },
   {
@@ -97,16 +93,93 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     featured: true,
   },
   {
-    id: 'cesta-cafe-encomenda',
-    name: 'Cesta Especial Gosto da Manhã',
-    category: 'Encomendas',
-    subtitle: 'Sob encomenda · Montagem personalizada',
+    id: 'pao-caseiro-sao-jorge',
+    name: 'O melhor pão caseiro do São Jorge',
+    category: 'Pães',
+    subtitle: 'Receita tradicional · Fornada do dia',
     description:
-      'Seleção sob medida com pães artesanais, fatias de bolo regional, pães de queijo e itens escolhidos por você pelo WhatsApp.',
+      'Pão caseiro macio e dourado, assado na hora para acompanhar o café da manhã e a merenda em família no São Jorge.',
     price: '',
-    unitLabel: 'Sob encomenda',
-    image: '/src/assets/images/galeria_fornada_especial_1794763144836.jpg',
-    videoUrl: '/assets/aistudio/_ULTRAREALISTIC__CINEMATIC_MASTE__2815c769_981c9768.mp4',
+    unitLabel: 'Unidade',
+    image: '/assets/aistudio/Homemade_bread_on_bakery_tray_8f1bbf17_2K_0a552e5e.jpg',
+    featured: true,
+  },
+  {
+    id: 'pao-massa-fina-sao-jorge',
+    name: 'É só amparar que a RM Padaria garante o sabor do melhor pão massa fina do São Jorge',
+    category: 'Pães',
+    subtitle: 'Direto do forno · Massa fina e macia',
+    description:
+      'Pão massa fina quentinho, macio e dourado, saindo direto do forno para a sua sacola na RM Padaria do São Jorge.',
+    price: '',
+    unitLabel: 'Unidade / Pacote',
+    image:
+      '/assets/aistudio/Customer_receiving_bread_from_oven_ae64d94f_2K_75b04f4d.jpg',
+    featured: true,
+  },
+  {
+    id: 'pao-doce-goiabada-rm',
+    name: 'O melhor do pão doce com recheio de goiabada da Padaria & Confeitaria RM Cantinho Docinho',
+    category: 'Pães',
+    subtitle: 'Recheio de goiabada · Massa fofinha',
+    description:
+      'Pão doce macio com cobertura cremosa e recheio generoso de goiabada, preparado na hora na RM Padaria & Confeitaria.',
+    price: '',
+    unitLabel: 'Unidade',
+    image:
+      '/assets/aistudio/Combining_two_images_as_background_5c39b420_2K_9323ad8a.jpg',
+    featured: true,
+  },
+  {
+    id: 'pequenos-fofinhos-rm',
+    name: 'Os pequenos fofinhos da RM Padaria e Confeitaria, leve para sua mesa da manhã',
+    category: 'Pães',
+    subtitle: 'Massa leve · Doçura e fofura',
+    description:
+      'Pãezinhos doces e de hambúrguer super fofinhos e macios, assados fresquinhos para completar a sua mesa da manhã.',
+    price: '',
+    unitLabel: 'Unidade / Pacote',
+    image:
+      '/assets/aistudio/Padaria_p_o_doce_e_hamb_rguer_b227c5e8_2K_eb759d1f.jpg',
+    featured: true,
+  },
+  {
+    id: 'bolos-variados-rm',
+    name: 'Se aqui não for gostoso, só aqui é gostoso',
+    category: 'Bolos & Folhados',
+    subtitle: 'Bolos variados · Sabor caseiro',
+    description:
+      'Bolos caseiros de chocolate, mesclado e sabores tradicionais preparados diariamente na RM Padaria & Confeitaria.',
+    price: '',
+    unitLabel: 'Fatia ou Inteiro',
+    image: '/assets/aistudio/Bolos_variados_na_padaria_1cb3e5aa_2K_0fa0b0ea.jpg',
+    featured: true,
+  },
+  {
+    id: 'salgados-refrigerantes-sucos-rm',
+    name: 'Para os amantes dos salgados saborosos, refrigerantes favoritos e sucos também, só tem em um só lugar: “RM Padaria & Confeitaria”',
+    category: 'Salgados Variados',
+    subtitle: 'Salgados variados · Refrigerantes e sucos',
+    description:
+      'Coxinha, pastel, quibe, bolinha de queijo, esfiha, refrigerantes gelados e sucos deliciosos para a sua merenda completa.',
+    price: '',
+    unitLabel: 'Unidade / Cento',
+    image:
+      '/assets/aistudio/Mudar_escrita_para_portugu_s_4be08af9_2K_b4cc25be.jpg',
+    featured: true,
+  },
+  {
+    id: 'picoles-sorvetes-rm',
+    name: 'A você que quer um picolé para refrescar do calor amazônico, aqui também tem: “RM Padaria & Confeitaria”',
+    category: 'Sobremesa',
+    subtitle: 'Picolés & Sorvetes · Bem gelados',
+    description:
+      'Variedade de picolés, cones e sorvetes bem gelados para refrescar o seu dia no calor amazônico.',
+    price: '',
+    unitLabel: 'Unidade',
+    image:
+      '/assets/aistudio/Freezer_with_ice_cream_bd6e8fe5_2K_ecf17c8e.jpg',
+    featured: true,
   },
 ];
 

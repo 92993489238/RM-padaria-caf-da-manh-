@@ -17,7 +17,8 @@ const CATEGORIES: MenuCategory[] = [
   'Pães',
   'Bolos & Folhados',
   'Café Regional',
-  'Encomendas',
+  'Salgados Variados',
+  'Sobremesa',
 ];
 
 export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
@@ -58,7 +59,7 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
       id="cardapio"
       className="relative z-10 py-16 sm:py-24 border-b border-stone-200 dark:border-white/10"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header & Search */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
@@ -164,8 +165,8 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                   }}
                   className="group flex flex-col rounded-xl overflow-hidden bg-white/92 dark:bg-[#141210]/80 backdrop-blur-md border border-stone-200 dark:border-white/12 shadow-lg"
                 >
-                  {/* 4:3 Uniform Imagery / Video */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#141210]">
+                  {/* 16:9 Full-frame Imagery / Video */}
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#141210]">
                     {showVideo && item.videoUrl ? (
                       <CulinaryVideoPlayer
                         src={item.videoUrl}

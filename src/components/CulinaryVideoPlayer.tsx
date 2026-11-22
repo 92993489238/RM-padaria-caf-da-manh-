@@ -23,6 +23,8 @@ interface CulinaryVideoPlayerProps {
   hideControls?: boolean;
   customAudioText?: string;
   customAudioVoice?: string;
+  customAudioStartTime?: number;
+  customAudioStyle?: string;
   onMediaError?: () => void;
   onUnmute?: () => void;
 }
@@ -48,6 +50,8 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
   hideControls = false,
   customAudioText,
   customAudioVoice = 'Kore',
+  customAudioStartTime = 0,
+  customAudioStyle,
   onMediaError,
   onUnmute,
 }) => {
@@ -55,11 +59,12 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
   const playerId = useId();
   const videoRef = useRef<ExtendedVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const lastVideoTimeRef = useRef(0);
 
   const hasCustomAudio = Boolean(customAudioText?.trim()) && !disableAudio;
   const customAudioUrl = hasCustomAudio
-    ? `/api/tts?text=${encodeURIComponent(customAudioText!.trim())}&voice=${encodeURIComponent(customAudioVoice)}`
+    ? `/api/tts?text=${encodeURIComponent(customAudioText!.trim())}&voice=${encodeURIComponent(customAudioVoice)}${
+        customAudioStyle ? `&style=${encodeURIComponent(customAudioStyle)}` : ''
+      }`
     : null;
 
   const shouldAutoPlay = autoPlay ?? !prefersReducedMotion;
@@ -104,6 +109,81 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
     return () => window.removeEventListener(UNMUTE_EVENT, handleOtherUnmute);
   }, [playerId]);
 
+  const getAudioSyncRate = (
+    video: HTMLVideoElement,
+    audio: HTMLAudioElement,
+  ): number => {
+    const videoDur = video.duration;
+    const audioDur = audio.duration;
+    if (
+      Number.isFinite(videoDur) &&
+      Number.isFinite(audioDur) &&
+      videoDur > customAudioStartTime + 0.5 &&
+      audioDur > 0.5
+    ) {
+      const speakingWindow = Math.max(1, videoDur - customAudioStartTime - 0.12);
+      if (audioDur > speakingWindow) {
+        return Math.min(1.4, audioDur / speakingWindow);
+      }
+    }
+    return 1;
+  };
+
+  const syncCustomAudioToVideo = (
+    forceUnmuted = false,
+    overrideVolume?: number,
+  ) => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    if (!video || !audio || !hasCustomAudio || audioUnavailable) return;
+
+    const effectiveMuted = forceUnmuted ? false : isMuted;
+    if (effectiveMuted || video.paused) {
+      if (!audio.paused) {
+        audio.pause();
+      }
+      return;
+    }
+
+    const vTime = video.currentTime;
+    if (vTime < customAudioStartTime) {
+      if (!audio.paused) {
+        audio.pause();
+      }
+      if (audio.currentTime !== 0) {
+        audio.currentTime = 0;
+      }
+      return;
+    }
+
+    const rate = getAudioSyncRate(video, audio);
+    if (Math.abs(audio.playbackRate - rate) > 0.01) {
+      audio.playbackRate = rate;
+    }
+
+    const desiredAudioTime = (vTime - customAudioStartTime) * rate;
+    const audioDur = audio.duration;
+    if (Number.isFinite(audioDur) && desiredAudioTime >= audioDur - 0.05) {
+      if (!audio.paused) {
+        audio.pause();
+      }
+      return;
+    }
+
+    if (Math.abs(audio.currentTime - desiredAudioTime) > 0.18) {
+      audio.currentTime = Math.max(0, desiredAudioTime);
+    }
+
+    audio.muted = false;
+    audio.volume = overrideVolume ?? (volume || 0.85);
+    if (audio.paused) {
+      audio.play().catch(() => {
+        audio.muted = true;
+        setIsMuted(true);
+      });
+    }
+  };
+
   // Handle autoplay cleanly respecting browser audio policies
   useEffect(() => {
     const video = videoRef.current;
@@ -112,7 +192,6 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
     setIsLoading(true);
     setAudioUnavailable(false);
     setAudioErrorMsg(null);
-    lastVideoTimeRef.current = 0;
 
     if (initialUnmuted && !disableAudio) {
       window.dispatchEvent(
@@ -120,17 +199,27 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
       );
       if (hasCustomAudio) {
         video.muted = true;
+        setIsMuted(false);
         video.play().catch(() => setIsPlaying(false));
         const audio = audioRef.current;
         if (audio) {
           audio.muted = false;
           audio.volume = volume;
-          audio.currentTime = 0;
-          setIsMuted(false);
-          audio.play().catch(() => {
-            audio.muted = true;
-            setIsMuted(true);
-          });
+          if (video.currentTime >= customAudioStartTime) {
+            const rate = getAudioSyncRate(video, audio);
+            audio.playbackRate = rate;
+            audio.currentTime = Math.max(
+              0,
+              (video.currentTime - customAudioStartTime) * rate,
+            );
+            audio.play().catch(() => {
+              audio.muted = true;
+              setIsMuted(true);
+            });
+          } else {
+            audio.currentTime = 0;
+            audio.pause();
+          }
         }
       } else {
         video.muted = false;
@@ -158,6 +247,7 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
     initialUnmuted,
     disableAudio,
     hasCustomAudio,
+    customAudioStartTime,
     mediaError,
     playerId,
   ]);
@@ -190,17 +280,7 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
     if (!video) return;
 
     if (hasCustomAudio) {
-      const prevTime = lastVideoTimeRef.current;
-      const currTime = video.currentTime;
-      lastVideoTimeRef.current = currTime;
-
-      if (currTime < prevTime - 1 && !isMuted && !video.paused && !audioUnavailable) {
-        const audio = audioRef.current;
-        if (audio) {
-          audio.currentTime = 0;
-          audio.play().catch(() => {});
-        }
-      }
+      syncCustomAudioToVideo();
       return;
     }
 
@@ -218,13 +298,11 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         video.muted = true;
         video
           .play()
-          .then(() => setIsPlaying(true))
+          .then(() => {
+            setIsPlaying(true);
+            syncCustomAudioToVideo();
+          })
           .catch(() => setIsPlaying(false));
-        if (audio && !isMuted && !audioUnavailable) {
-          audio.muted = false;
-          audio.volume = volume;
-          audio.play().catch(() => {});
-        }
       } else {
         video.muted = isMuted;
         video.volume = volume;
@@ -263,17 +341,13 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         if (video.paused) {
           video
             .play()
-            .then(() => setIsPlaying(true))
+            .then(() => {
+              setIsPlaying(true);
+              syncCustomAudioToVideo(true, nextVol);
+            })
             .catch(() => setIsPlaying(false));
-        }
-        if (audio) {
-          audio.volume = nextVol;
-          audio.muted = false;
-          audio.currentTime = 0;
-          audio.play().catch(() => {
-            setAudioUnavailable(true);
-            setAudioErrorMsg('Não foi possível reproduzir o áudio.');
-          });
+        } else {
+          syncCustomAudioToVideo(true, nextVol);
         }
       } else {
         video.volume = nextVol;
@@ -329,16 +403,13 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         if (video.paused) {
           video
             .play()
-            .then(() => setIsPlaying(true))
+            .then(() => {
+              setIsPlaying(true);
+              syncCustomAudioToVideo(true, nextVolume);
+            })
             .catch(() => setIsPlaying(false));
-        }
-        if (audio) {
-          audio.volume = nextVolume;
-          audio.muted = false;
-          if (audio.paused) {
-            audio.currentTime = 0;
-            audio.play().catch(() => {});
-          }
+        } else {
+          syncCustomAudioToVideo(true, nextVolume);
         }
       } else {
         video.volume = nextVolume;
@@ -380,7 +451,12 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         playsInline
         preload="auto"
         onLoadStart={() => setIsLoading(true)}
-        onWaiting={() => setIsLoading(true)}
+        onWaiting={() => {
+          setIsLoading(true);
+          if (hasCustomAudio && audioRef.current && !audioRef.current.paused) {
+            audioRef.current.pause();
+          }
+        }}
         onLoadedMetadata={checkAudioAvailability}
         onLoadedData={() => {
           setIsLoading(false);
@@ -390,11 +466,19 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         onPlaying={() => {
           setIsLoading(false);
           setIsPlaying(true);
+          if (hasCustomAudio) {
+            syncCustomAudioToVideo();
+          }
         }}
         onPause={() => {
           setIsPlaying(false);
           if (audioRef.current) {
             audioRef.current.pause();
+          }
+        }}
+        onSeeked={() => {
+          if (hasCustomAudio) {
+            syncCustomAudioToVideo();
           }
         }}
         onTimeUpdate={handleVideoTimeUpdate}
@@ -406,7 +490,39 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
         onClick={() => {
           if (!hideControls || disableAudio) return;
           const video = videoRef.current;
+          const audio = audioRef.current;
           if (!video) return;
+
+          if (hasCustomAudio) {
+            if (isMuted || video.paused) {
+              window.dispatchEvent(
+                new CustomEvent(UNMUTE_EVENT, { detail: { id: playerId } }),
+              );
+              video.muted = true;
+              setIsMuted(false);
+              onUnmute?.();
+              if (video.paused) {
+                video
+                  .play()
+                  .then(() => {
+                    setIsPlaying(true);
+                    syncCustomAudioToVideo(true);
+                  })
+                  .catch(() => {});
+              } else {
+                syncCustomAudioToVideo(true);
+              }
+            } else {
+              video.muted = true;
+              if (audio) {
+                audio.muted = true;
+                audio.pause();
+              }
+              setIsMuted(true);
+            }
+            return;
+          }
+
           if (video.muted || video.paused) {
             window.dispatchEvent(
               new CustomEvent(UNMUTE_EVENT, { detail: { id: playerId } }),
@@ -430,6 +546,16 @@ export const CulinaryVideoPlayer: React.FC<CulinaryVideoPlayerProps> = ({
           ref={audioRef}
           src={customAudioUrl}
           preload="auto"
+          onLoadedMetadata={() => {
+            if (hasCustomAudio) {
+              syncCustomAudioToVideo();
+            }
+          }}
+          onCanPlay={() => {
+            if (hasCustomAudio) {
+              syncCustomAudioToVideo();
+            }
+          }}
           onError={async () => {
             setAudioUnavailable(true);
             setIsMuted(true);

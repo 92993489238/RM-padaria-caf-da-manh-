@@ -65,28 +65,40 @@ export default function App() {
   });
   const [menuItems, setMenuItems] = useState<MenuItem[]>(() => {
     const stored = loadStored(STORAGE_KEYS.menu, DEFAULT_MENU_ITEMS);
-    const oldFirstImage =
-      '/src/assets/images/menu_paes_artesanais_1794763142635.jpg';
-    const oldFirstName = 'Pão Francês na Chapa & Fornada';
-    const oldFirstDesc =
-      'Clássico pão de sal assado em fornadas contínuas para chegar crocante e macio à mesa do café da manhã.';
-    return stored.map((item, index) => {
+    const oldFirstImages = [
+      '/src/assets/images/menu_paes_artesanais_1794763142635.jpg',
+      '/assets/aistudio/__Cozy_Coffee_Date_cadc07f6.jpg',
+    ];
+    const oldFirstNames = [
+      'Pão Francês na Chapa & Fornada',
+      'Bom dia, meu cliente! Fique à vontade e faça seu pedido',
+    ];
+    const oldFirstDescs = [
+      'Clássico pão de sal assado em fornadas contínuas para chegar crocante e macio à mesa do café da manhã.',
+      'Produto bem embalado, seu gosto preservado.',
+    ];
+    const oldFirstVideo =
+      '/assets/aistudio/People_buying_products_at_bakery_96cd6861_509b78a7.mp4';
+    const migrated = stored
+      .filter((item) => item.id !== 'cesta-cafe-encomenda')
+      .map((item, index) => {
       if (index === 0) {
         return {
           ...item,
-          image:
-            item.image === oldFirstImage
-              ? DEFAULT_MENU_ITEMS[0].image
-              : item.image,
-          name:
-            item.name === oldFirstName
-              ? DEFAULT_MENU_ITEMS[0].name
-              : item.name,
-          description:
-            item.description === oldFirstDesc
-              ? DEFAULT_MENU_ITEMS[0].description
-              : item.description,
-          videoUrl: item.videoUrl || DEFAULT_MENU_ITEMS[0].videoUrl,
+          category:
+            item.id === 'pao-frances-crocante' && item.category === 'Pães'
+              ? DEFAULT_MENU_ITEMS[0].category
+              : item.category,
+          image: oldFirstImages.includes(item.image)
+            ? DEFAULT_MENU_ITEMS[0].image
+            : item.image,
+          name: oldFirstNames.includes(item.name)
+            ? DEFAULT_MENU_ITEMS[0].name
+            : item.name,
+          description: oldFirstDescs.includes(item.description)
+            ? DEFAULT_MENU_ITEMS[0].description
+            : item.description,
+          videoUrl: item.videoUrl === oldFirstVideo ? undefined : item.videoUrl,
         };
       }
       if (item.id === 'pao-fermentacao-natural') {
@@ -103,23 +115,36 @@ export default function App() {
         };
       }
       if (item.id === 'bolo-macaxeira-regional') {
-        const defaultMacaxeira = DEFAULT_MENU_ITEMS.find(
+        const defaultThirdCard = DEFAULT_MENU_ITEMS.find(
           (d) => d.id === 'bolo-macaxeira-regional',
         );
+        const oldMacaxeiraNames = [
+          'Bolo de Macaxeira Caramelizado',
+          'Bolo de Macaxeira Cremoso',
+        ];
+        const oldMacaxeiraImage =
+          '/src/assets/images/menu_bolo_macaxeira_1794763144078.jpg';
+        const oldMacaxeiraVideo =
+          '/assets/aistudio/Prepara__o_de_bolo_de_macaxeira_cf663695_40dc33a9.mp4';
         const oldMacaxeiraDesc =
           'Preparado com macaxeira fresca e toque dourado de forno, trazendo o sabor tradicional das manhãs do Amazonas.';
+        const isOldVideo = item.videoUrl === oldMacaxeiraVideo;
         return {
           ...item,
           name:
-            item.name === 'Bolo de Macaxeira Caramelizado' && defaultMacaxeira
-              ? defaultMacaxeira.name
+            oldMacaxeiraNames.includes(item.name) && defaultThirdCard
+              ? defaultThirdCard.name
               : item.name,
           description:
-            item.description === oldMacaxeiraDesc && defaultMacaxeira
-              ? defaultMacaxeira.description
+            item.description === oldMacaxeiraDesc && defaultThirdCard
+              ? defaultThirdCard.description
               : item.description,
-          videoUrl: item.videoUrl || defaultMacaxeira?.videoUrl,
-          muteAudio: item.muteAudio ?? defaultMacaxeira?.muteAudio,
+          image:
+            (!item.image || item.image === oldMacaxeiraImage) && defaultThirdCard
+              ? defaultThirdCard.image
+              : item.image,
+          videoUrl: isOldVideo ? undefined : item.videoUrl,
+          muteAudio: isOldVideo ? undefined : item.muteAudio,
         };
       }
       if (item.id === 'croissant-manteiga') {
@@ -167,16 +192,24 @@ export default function App() {
           videoUrl: item.videoUrl || defaultCombo?.videoUrl,
         };
       }
-      if (item.id === 'cesta-cafe-encomenda' && !item.videoUrl) {
-        const fallbackBasket = DEFAULT_MENU_ITEMS.find(
-          (d) => d.id === 'cesta-cafe-encomenda',
-        );
-        return fallbackBasket?.videoUrl
-          ? { ...item, videoUrl: fallbackBasket.videoUrl }
-          : item;
-      }
       return item;
     });
+
+    const addedDefaults = [
+      'pao-caseiro-sao-jorge',
+      'pao-massa-fina-sao-jorge',
+      'pao-doce-goiabada-rm',
+      'pequenos-fofinhos-rm',
+      'bolos-variados-rm',
+      'salgados-refrigerantes-sucos-rm',
+      'picoles-sorvetes-rm',
+    ]
+      .map((id) => DEFAULT_MENU_ITEMS.find((d) => d.id === id))
+      .filter(
+        (d): d is MenuItem =>
+          Boolean(d) && !migrated.some((item) => item.id === d!.id),
+      );
+    return addedDefaults.length > 0 ? [...migrated, ...addedDefaults] : migrated;
   });
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() =>
     loadStored(STORAGE_KEYS.testimonials, DEFAULT_TESTIMONIALS),

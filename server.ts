@@ -29,6 +29,10 @@ async function startServer() {
       typeof req.query.voice === 'string' && req.query.voice.trim()
         ? req.query.voice.trim()
         : 'Kore';
+    const rawStyle =
+      typeof req.query.style === 'string' && req.query.style.trim()
+        ? req.query.style.trim().slice(0, 240)
+        : 'Warm, affectionate Brazilian Portuguese (pt-BR) female voice conversing naturally at a cozy bakery table.';
 
     if (!rawText) {
       res.status(400).json({ error: 'Texto do áudio não informado.' });
@@ -42,7 +46,7 @@ async function startServer() {
 
     const allowedVoices = new Set(['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr']);
     const voiceName = allowedVoices.has(rawVoice) ? rawVoice : 'Kore';
-    const cacheKey = `${voiceName}:${rawText}`;
+    const cacheKey = `${voiceName}:${rawStyle}:${rawText}`;
 
     const cached = ttsCache.get(cacheKey);
     if (cached) {
@@ -71,8 +75,7 @@ async function startServer() {
               {
                 text: rawText,
                 speechMetadata: {
-                  style:
-                    'Warm, affectionate Brazilian Portuguese (pt-BR) female voice conversing naturally at a cozy bakery table.',
+                  style: rawStyle,
                 },
               },
             ],
