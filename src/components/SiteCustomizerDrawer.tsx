@@ -261,6 +261,19 @@ export const SiteCustomizerDrawer: React.FC<SiteCustomizerDrawerProps> = ({
 
               <div>
                 <label className="block text-xs font-medium mb-1.5">
+                  Taxa de entrega (opcional, em R$)
+                </label>
+                <input
+                  type="text"
+                  value={config.deliveryFee ?? ''}
+                  onChange={(e) => updateField('deliveryFee', e.target.value)}
+                  placeholder="Deixe vazio se a combinar (ex.: 5,00)"
+                  className="w-full px-3.5 py-2.5 rounded-md text-sm font-mono-tabular bg-white dark:bg-[#181614] border border-stone-300 dark:border-white/15"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1.5">
                   Logo da Padaria (arquivo ou URL)
                 </label>
                 <div className="flex items-center gap-3">

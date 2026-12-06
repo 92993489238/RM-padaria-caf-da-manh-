@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, MessageSquarePlus, Trash2 } from 'lucide-react';
 import { BakeryConfig, TestimonialItem } from '../types/bakery';
+import { CanvaText } from './CanvaMotion';
 
 interface TestimonialsSectionProps {
   config: BakeryConfig;
@@ -64,9 +65,14 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             >
               Depoimentos Reais
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-4">
-              A voz de quem começa o dia conosco em Manaus.
-            </h2>
+            <CanvaText
+              as="h2"
+              text="A voz de quem começa o dia conosco em Manaus."
+              variant="subir"
+              mode="entrando"
+              trigger="scroll"
+              className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-4"
+            />
             <p className="text-sm sm:text-base text-stone-600 dark:text-[#A8A29E] mb-8 max-w-[54ch]">
               Publicamos exclusivamente relatos reais enviados por clientes da{' '}
               {config.businessName}, sem avaliações fictícias.

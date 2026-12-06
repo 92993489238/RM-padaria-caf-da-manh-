@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BakeryConfig } from '../types/bakery';
+import { CanvaText } from './CanvaMotion';
 
 interface ServicesCraftSectionProps {
   config: BakeryConfig;
@@ -36,18 +37,33 @@ export const ServicesCraftSection: React.FC<ServicesCraftSectionProps> = ({ conf
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
           {/* Editorial Numbered Services List */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <p
+            <CanvaText
+              as="p"
+              text="Essência & Serviços"
+              variant="deslocar"
+              mode="ambos"
+              trigger="scroll"
               className="text-xs font-semibold tracking-wide mb-3"
               style={{ color: config.accentColor }}
-            >
-              Essência & Serviços
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-4">
-              Tradição saborosa da melhor padaria do São Jorge, Amazonas, Brasil.
-            </h2>
-            <p className="text-base text-stone-700 dark:text-[#D6D1C7] leading-relaxed mb-10 max-w-[60ch]">
-              {config.storyDescription}
-            </p>
+            />
+            <CanvaText
+              as="h2"
+              text="Tradição saborosa da melhor padaria do São Jorge, Amazonas, Brasil."
+              variant="subir"
+              mode="entrando"
+              trigger="scroll"
+              repeat={true}
+              className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-4"
+            />
+            <CanvaText
+              as="p"
+              text={config.storyDescription}
+              variant="mesclar"
+              mode="entrando"
+              granularity="word"
+              trigger="scroll"
+              className="text-base text-stone-700 dark:text-[#D6D1C7] leading-relaxed mb-10 max-w-[60ch]"
+            />
 
             <div className="divide-y divide-stone-200 dark:divide-white/15 border-y border-stone-200 dark:border-white/15">
               {CRAFT_PILLARS.map((pillar, idx) => (
@@ -70,9 +86,15 @@ export const ServicesCraftSection: React.FC<ServicesCraftSectionProps> = ({ conf
                     {pillar.index}
                   </span>
                   <div className="sm:col-span-10">
-                    <h3 className="font-display text-2xl font-semibold text-stone-900 dark:text-[#F5F2EB] mb-1.5">
-                      {pillar.title}
-                    </h3>
+                    <CanvaText
+                      as="h3"
+                      text={pillar.title}
+                      variant="subir"
+                      mode="entrando"
+                      trigger="scroll"
+                      delayMs={idx * 70}
+                      className="font-display text-2xl font-semibold text-stone-900 dark:text-[#F5F2EB] mb-1.5"
+                    />
                     <p className="text-sm sm:text-base text-stone-700 dark:text-[#D6D1C7] leading-relaxed">
                       {pillar.description}
                     </p>

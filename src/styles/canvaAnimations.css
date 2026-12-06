@@ -1,0 +1,582 @@
+/* ==========================================================================
+   SISTEMA DE ANIMAÇÕES INSPIRADO NO CANVA (TEXTOS, LETRAS, TÍTULOS E BOTÕES)
+   Modos: entrando | saindo | ambos
+   Textos: teclado | subir | deslocar | mesclar | bloco | explosao
+   Botões: zoom | slide-up | shine | pulse | pop | particles | color-shift | magnetic
+   ========================================================================== */
+
+:root {
+  --canva-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --canva-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. TEXTOS & LETRAS — ESTRUTURA BASE (preserva fontes, cores e quebra)
+   -------------------------------------------------------------------------- */
+[data-canva-text] {
+  position: relative;
+}
+
+.canva-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.canva-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.02em 0.16em;
+  margin: -0.08em -0.02em -0.16em;
+}
+
+.canva-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Estado inicial antes da entrada */
+[data-canva-text][data-anim-state='idle'] .canva-char {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   1.1 TECLADO (letras aparecendo uma por uma com cursor sutil)
+   -------------------------------------------------------------------------- */
+@keyframes canva-teclado-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes canva-teclado-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes canva-cursor-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+[data-canva-text='teclado'][data-anim-state='in'] .canva-char {
+  animation: canva-teclado-in 140ms var(--canva-ease) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='teclado'][data-anim-state='out'] .canva-char {
+  animation: canva-teclado-out 180ms var(--canva-ease) both;
+  animation-delay: var(--canva-out-delay, 0ms);
+}
+
+.canva-type-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.92em;
+  margin-left: 3px;
+  vertical-align: -0.08em;
+  background-color: var(--brand-accent, #d99b38);
+  animation: canva-cursor-blink 650ms steps(2, end) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   1.2 SUBIR (letras surgindo de baixo para cima com máscara limpa)
+   -------------------------------------------------------------------------- */
+@keyframes canva-subir-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 125%, 0);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes canva-subir-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -115%, 0);
+  }
+}
+
+[data-canva-text='subir'][data-anim-state='in'] .canva-char {
+  animation: canva-subir-in 640ms var(--canva-ease) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='subir'][data-anim-state='out'] .canva-char {
+  animation: canva-subir-out 380ms var(--canva-ease) both;
+  animation-delay: var(--canva-out-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   1.3 DESLOCAR (letras deslizando lateralmente)
+   -------------------------------------------------------------------------- */
+@keyframes canva-deslocar-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-32px, 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes canva-deslocar-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+[data-canva-text='deslocar'][data-anim-state='in'] .canva-char {
+  animation: canva-deslocar-in 560ms var(--canva-ease) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='deslocar'][data-anim-state='out'] .canva-char {
+  animation: canva-deslocar-out 360ms var(--canva-ease) both;
+  animation-delay: var(--canva-out-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   1.4 MESCLAR (transições suaves e movimentos combinados)
+   -------------------------------------------------------------------------- */
+@keyframes canva-mesclar-even-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-12px, 14px, 0) scale(0.92);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes canva-mesclar-odd-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(12px, -10px, 0) scale(1.06);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes canva-mesclar-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+    filter: blur(3px);
+  }
+}
+
+[data-canva-text='mesclar'][data-anim-state='in'] .canva-char[data-parity='even'] {
+  animation: canva-mesclar-even-in 560ms var(--canva-ease) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='mesclar'][data-anim-state='in'] .canva-char[data-parity='odd'] {
+  animation: canva-mesclar-odd-in 560ms var(--canva-ease) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='mesclar'][data-anim-state='out'] .canva-char {
+  animation: canva-mesclar-out 380ms var(--canva-ease) both;
+  animation-delay: var(--canva-out-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   1.5 BLOCO (texto aparecendo dentro de blocos animados)
+   -------------------------------------------------------------------------- */
+[data-canva-text='bloco'] {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.canva-block-wipe {
+  position: relative;
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@keyframes canva-bloco-text-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  40% {
+    opacity: 1;
+    clip-path: inset(0 45% 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes canva-bloco-text-out {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes canva-bloco-curtain {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0.92;
+  }
+  45% {
+    transform: scaleX(1);
+    transform-origin: left center;
+    opacity: 0.92;
+  }
+  55% {
+    transform: scaleX(1);
+    transform-origin: right center;
+    opacity: 0.92;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+    opacity: 0;
+  }
+}
+
+[data-canva-text='bloco'][data-anim-state='idle'] .canva-block-content {
+  opacity: 0;
+}
+
+[data-canva-text='bloco'][data-anim-state='in'] .canva-block-content {
+  animation: canva-bloco-text-in 680ms var(--canva-ease) both;
+  animation-delay: var(--canva-block-delay, 0ms);
+}
+
+[data-canva-text='bloco'][data-anim-state='out'] .canva-block-content {
+  animation: canva-bloco-text-out 420ms var(--canva-ease) both;
+}
+
+.canva-block-bar {
+  position: absolute;
+  inset: 0.06em -0.15em;
+  background-color: var(--brand-accent, #d99b38);
+  border-radius: 0.2rem;
+  pointer-events: none;
+  transform: scaleX(0);
+  z-index: 2;
+}
+
+[data-canva-text='bloco'][data-anim-state='in'] .canva-block-bar {
+  animation: canva-bloco-curtain 760ms var(--canva-ease) both;
+  animation-delay: var(--canva-block-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   1.6 EXPLOSÃO (letras surgindo com dispersão e movimento explosivo)
+   -------------------------------------------------------------------------- */
+@keyframes canva-explosao-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x, 0px), var(--burst-y, 0px), 0)
+      rotate(var(--burst-rot, 0deg)) scale(var(--burst-scale, 1.35));
+    filter: blur(2px);
+  }
+  70% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes canva-explosao-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x, 0px), var(--burst-y, 0px), 0)
+      rotate(var(--burst-rot, 0deg)) scale(0.75);
+  }
+}
+
+[data-canva-text='explosao'][data-anim-state='in'] .canva-char {
+  animation: canva-explosao-in 640ms var(--canva-ease-spring) both;
+  animation-delay: var(--canva-delay, 0ms);
+}
+
+[data-canva-text='explosao'][data-anim-state='out'] .canva-char {
+  animation: canva-explosao-out 420ms var(--canva-ease) both;
+  animation-delay: var(--canva-out-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   2. ANIMAÇÕES DE BOTÕES (compostas via classes ou data-canva-btn)
+   -------------------------------------------------------------------------- */
+[data-canva-btn] {
+  position: relative;
+  --canva-mag-x: 0px;
+  --canva-mag-y: 0px;
+}
+
+/* Entrada com zoom suave */
+@keyframes canva-btn-zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes canva-btn-zoom-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Entrada deslizando de baixo para cima */
+@keyframes canva-btn-slide-up-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes canva-btn-slide-up-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+[data-canva-btn~='zoom'][data-anim-state='idle'],
+[data-canva-btn~='slide-up'][data-anim-state='idle'] {
+  opacity: 0;
+}
+
+[data-canva-btn~='zoom'][data-anim-state='in']:not([data-anim-entered='true']) {
+  animation: canva-btn-zoom-in 480ms var(--canva-ease-spring) both;
+}
+
+[data-canva-btn~='zoom'][data-anim-state='out'] {
+  animation: canva-btn-zoom-out 300ms var(--canva-ease) both;
+}
+
+[data-canva-btn~='slide-up'][data-anim-state='in']:not([data-anim-entered='true']) {
+  animation: canva-btn-slide-up-in 480ms var(--canva-ease) both;
+}
+
+[data-canva-btn~='slide-up'][data-anim-state='out'] {
+  animation: canva-btn-slide-up-out 300ms var(--canva-ease) both;
+}
+
+/* Brilho ao passar o mouse */
+[data-canva-btn~='shine'] {
+  overflow: hidden;
+}
+
+[data-canva-btn~='shine']::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.08) 70%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 620ms var(--canva-ease);
+}
+
+[data-canva-btn~='shine']:hover::after,
+[data-canva-btn~='shine']:focus-visible::after {
+  left: 145%;
+}
+
+/* Pulso suave */
+@keyframes canva-btn-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 155, 56, 0.36);
+  }
+  65% {
+    box-shadow: 0 0 0 9px rgba(217, 155, 56, 0);
+  }
+}
+
+[data-canva-btn~='pulse']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: canva-btn-pulse-glow 2.6s ease-out infinite;
+}
+
+/* Transição de cores */
+[data-canva-btn~='color-shift'] {
+  transition:
+    background-color 260ms var(--canva-ease),
+    border-color 260ms var(--canva-ease),
+    color 260ms var(--canva-ease),
+    filter 260ms var(--canva-ease),
+    box-shadow 260ms var(--canva-ease),
+    transform 220ms var(--canva-ease);
+}
+
+/* Efeito magnético sutil acompanhando o cursor */
+@media (hover: hover) and (pointer: fine) {
+  [data-canva-btn~='magnetic']:not([data-anim-state='idle']):not([data-anim-state='out']) {
+    transform: translate3d(var(--canva-mag-x, 0px), var(--canva-mag-y, 0px), 0);
+    transition: transform 200ms var(--canva-ease);
+  }
+}
+
+/* Expansão ao clicar */
+@keyframes canva-btn-click-pop {
+  0% {
+    transform: translate3d(var(--canva-mag-x, 0px), var(--canva-mag-y, 0px), 0)
+      scale(1);
+  }
+  38% {
+    transform: translate3d(var(--canva-mag-x, 0px), var(--canva-mag-y, 0px), 0)
+      scale(1.06);
+  }
+  100% {
+    transform: translate3d(var(--canva-mag-x, 0px), var(--canva-mag-y, 0px), 0)
+      scale(1);
+  }
+}
+
+[data-canva-btn~='pop'].canva-btn-popped {
+  animation: canva-btn-click-pop 340ms var(--canva-ease-spring);
+}
+
+/* Partículas ao clicar */
+.canva-particle-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+@keyframes canva-particle-burst {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--p-dx, 0px), var(--p-dy, 0px), 0) scale(0.2);
+  }
+}
+
+.canva-particle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: canva-particle-burst 620ms var(--canva-ease) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   3. ACESSIBILIDADE: PREFERS-REDUCED-MOTION
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-canva-text] .canva-char,
+  [data-canva-text='bloco'] .canva-block-content,
+  [data-canva-btn] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-canva-text='bloco'] .canva-block-bar,
+  [data-canva-btn~='pulse']::before,
+  [data-canva-btn~='shine']::after,
+  .canva-particle-layer {
+    display: none !important;
+    animation: none !important;
+  }
+}

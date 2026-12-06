@@ -4,6 +4,7 @@ import { Plus, Search, ShoppingBag } from 'lucide-react';
 import { BakeryConfig, MenuCategory, MenuItem } from '../types/bakery';
 import { CulinaryVideoPlayer } from './CulinaryVideoPlayer';
 import { ResilientImage } from './ResilientImage';
+import { CanvaText } from './CanvaMotion';
 
 interface MenuCatalogSectionProps {
   config: BakeryConfig;
@@ -17,7 +18,7 @@ const CATEGORIES: MenuCategory[] = [
   'Pães',
   'Bolos & Folhados',
   'Café Regional',
-  'Salgados Variados',
+  'Salgados e Sucos variados',
   'Sobremesa',
 ];
 
@@ -63,15 +64,24 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
         {/* Header & Search */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
-            <p
+            <CanvaText
+              as="p"
+              text="Catálogo & Cardápio"
+              variant="deslocar"
+              mode="ambos"
+              trigger="scroll"
               className="text-xs font-semibold tracking-wide mb-2"
               style={{ color: config.accentColor }}
-            >
-              Catálogo & Cardápio
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance">
-              Seleção da Casa
-            </h2>
+            />
+            <CanvaText
+              as="h2"
+              text="Seleção da Casa"
+              variant="subir"
+              mode="entrando"
+              trigger="scroll"
+              repeat={true}
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance"
+            />
           </div>
 
           <div className="w-full lg:w-80 relative">
@@ -105,6 +115,8 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                 type="button"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
+                data-canva-btn="pop shine color-shift"
+                data-anim-trigger="mount"
                 style={
                   active
                     ? { backgroundColor: config.accentColor, color: '#11100F' }
@@ -180,13 +192,43 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                         videoClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <ResilientImage
-                        src={item.image}
-                        alt={item.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        fallbackTitle={item.name}
-                      />
+                      <>
+                        {item.backdropImage && (
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 pointer-events-none overflow-hidden"
+                          >
+                            <img
+                              src={item.backdropImage}
+                              alt=""
+                              loading="lazy"
+                              className={
+                                item.backdropStyle === 'crisp'
+                                  ? 'w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]'
+                                  : 'w-full h-full object-cover object-center scale-110 blur-[2px] brightness-[0.72] transition-transform duration-500 group-hover:scale-[1.13]'
+                              }
+                            />
+                            {item.backdropStyle !== 'crisp' && (
+                              <div className="absolute inset-0 bg-black/20" />
+                            )}
+                          </div>
+                        )}
+                        <ResilientImage
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className={`relative z-10 w-full h-full ${
+                            item.imageFit === 'contain'
+                              ? 'object-contain'
+                              : 'object-cover'
+                          } ${item.imagePosition ?? 'object-center'} ${
+                            item.backdropImage
+                              ? 'drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]'
+                              : ''
+                          } transition-transform duration-500 group-hover:scale-[1.03]`}
+                          fallbackTitle={item.name}
+                        />
+                      </>
                     )}
                   </div>
 
@@ -205,24 +247,119 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                       )}
                     </p>
 
-                    <h3 className="font-display text-2xl font-semibold text-stone-900 dark:text-[#F5F2EB] mb-2">
-                      {item.name}
-                    </h3>
+                    <CanvaText
+                      as="h3"
+                      text={item.name}
+                      variant="mesclar"
+                      mode="entrando"
+                      granularity="word"
+                      trigger="scroll"
+                      staggerMs={20}
+                      className={`font-display text-2xl ${
+                        item.boldTitle ? 'font-bold' : 'font-semibold'
+                      } text-stone-900 dark:text-[#F5F2EB] mb-2`}
+                    />
 
                     <p className="text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed mb-6 flex-1">
                       {item.description}
                     </p>
 
-                    {/* Tabular Price & Actions */}
-                    <div className="pt-4 border-t border-stone-200 dark:border-white/10 flex items-center justify-between gap-3">
-                      <span className="font-mono-tabular text-sm font-semibold text-stone-900 dark:text-[#F5F2EB]">
-                        {item.price ? item.price : 'Consultar valor'}
-                      </span>
+                    {/* Footer Animation & Actions */}
+                    <div className="pt-4 border-t border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {item.footerPricesOnSled ? (
+                          <div className="relative inline-block shrink-0">
+                            <img
+                              src={item.santaSledImage || '/papai-noel-treno-cafe.gif'}
+                              alt=""
+                              aria-hidden="true"
+                              width={228}
+                              height={126}
+                              className="h-[66px] sm:h-[86px] w-auto bg-transparent object-contain pointer-events-none select-none"
+                            />
+                            {item.footerPriceOptions && item.footerPriceOptions.length > 0 && (
+                              <div
+                                className={`absolute left-[2%] ${
+                                  item.footerPriceOptions.length >= 3
+                                    ? 'bottom-[32%] gap-0'
+                                    : 'bottom-[34%] gap-0.5'
+                                } w-[50%] flex flex-col items-center justify-end leading-none pointer-events-none select-none`}
+                              >
+                                {item.footerPriceOptions.map((option) => (
+                                  <div
+                                    key={`${option.label}-${option.price}`}
+                                    className={`flex items-baseline justify-center gap-1 whitespace-nowrap font-mono-tabular ${
+                                      item.footerPriceOptions!.length >= 3
+                                        ? 'text-[9px] sm:text-[11px] leading-[1.08]'
+                                        : item.footerPriceOptions!.length === 1
+                                          ? 'text-[11px] sm:text-[14px]'
+                                          : 'text-[10.5px] sm:text-[13px]'
+                                    } font-bold text-stone-900 dark:text-[#F5F2EB]`}
+                                  >
+                                    {option.label && (
+                                      <span className="text-[10px] sm:text-[12px] font-semibold text-stone-600 dark:text-[#D6D1C7]">
+                                        {option.label}
+                                      </span>
+                                    )}
+                                    <span>{option.price}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            <img
+                              src={item.santaSledImage || '/papai-noel-miniatura.gif'}
+                              alt=""
+                              aria-hidden="true"
+                              width={180}
+                              height={120}
+                              className="h-[40px] sm:h-[55px] w-auto shrink-0 bg-transparent object-contain pointer-events-none select-none"
+                            />
+                            {item.footerPriceOptions && item.footerPriceOptions.length > 0 ? (
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                {item.footerPriceOptions.map((option) => (
+                                  <div
+                                    key={`${option.label}-${option.price}`}
+                                    className="flex flex-col leading-tight min-w-0"
+                                  >
+                                    <span className="text-[11px] font-medium text-stone-500 dark:text-[#A8A29E] whitespace-nowrap">
+                                      {option.label}
+                                    </span>
+                                    <span className="font-mono-tabular text-sm font-semibold text-stone-900 dark:text-[#F5F2EB] whitespace-nowrap">
+                                      {option.price}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              item.showFooterPrice &&
+                              (item.unitLabel || item.price) && (
+                                <div className="flex flex-col leading-tight min-w-0">
+                                  {item.unitLabel && (
+                                    <span className="text-[11px] font-medium text-stone-500 dark:text-[#A8A29E] whitespace-nowrap">
+                                      {item.unitLabel}
+                                    </span>
+                                  )}
+                                  {item.price && (
+                                    <span className="font-mono-tabular text-sm font-semibold text-stone-900 dark:text-[#F5F2EB] whitespace-nowrap">
+                                      {item.price}
+                                    </span>
+                                  )}
+                                </div>
+                              )
+                            )}
+                          </>
+                        )}
+                      </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleAdd(item)}
+                          data-canva-btn="slide-up shine pop color-shift"
+                          data-anim-mode="entrando"
                           className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-medium border border-stone-300 dark:border-white/15 text-stone-800 dark:text-[#F5F2EB] hover:bg-stone-100 dark:hover:bg-white/5 transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -232,6 +369,8 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => onQuickWhatsAppItem(item)}
+                          data-canva-btn="slide-up shine pop particles magnetic color-shift"
+                          data-anim-mode="entrando"
                           style={{ backgroundColor: config.accentColor }}
                           className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold text-[#11100F] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
                         >

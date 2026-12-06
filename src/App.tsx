@@ -27,6 +27,8 @@ import { LocationMapSection } from './components/LocationMapSection';
 import { Footer } from './components/Footer';
 import { WhatsAppOrderDrawer } from './components/WhatsAppOrderDrawer';
 import { SiteCustomizerDrawer } from './components/SiteCustomizerDrawer';
+import { CanvaMotionInitializer } from './components/CanvaMotion';
+import { getItemOrderOptions, normalizeBRLPrice } from './utils/orderPricing';
 
 const STORAGE_KEYS = {
   config: 'mei_siteam_padaria_gosto_config_v1',
@@ -68,6 +70,7 @@ export default function App() {
     const oldFirstImages = [
       '/src/assets/images/menu_paes_artesanais_1794763142635.jpg',
       '/assets/aistudio/__Cozy_Coffee_Date_cadc07f6.jpg',
+      '/assets/aistudio/3D_billboard_displaying_food_15333aa5_2K_d8141144.png',
     ];
     const oldFirstNames = [
       'Pão Francês na Chapa & Fornada',
@@ -80,13 +83,19 @@ export default function App() {
     const oldFirstVideo =
       '/assets/aistudio/People_buying_products_at_bakery_96cd6861_509b78a7.mp4';
     const migrated = stored
-      .filter((item) => item.id !== 'cesta-cafe-encomenda')
+      .filter(
+        (item) =>
+          item.id !== 'cesta-cafe-encomenda' &&
+          item.id !== 'salgados-refrigerantes-sucos-rm' &&
+          item.id !== 'x-caboquinho-cafe',
+      )
       .map((item, index) => {
       if (index === 0) {
         return {
           ...item,
           category:
-            item.id === 'pao-frances-crocante' && item.category === 'Pães'
+            item.id === 'pao-frances-crocante' &&
+            (item.category === 'Pães' || item.category === 'Café Regional')
               ? DEFAULT_MENU_ITEMS[0].category
               : item.category,
           image: oldFirstImages.includes(item.image)
@@ -107,6 +116,12 @@ export default function App() {
         );
         return {
           ...item,
+          category:
+            (item.category === 'Pães' ||
+              (item.category as string) === 'Salgados Variados') &&
+            defaultRustic
+              ? defaultRustic.category
+              : item.category,
           name:
             item.name === 'Pão Rústico de Fermentação Lenta' && defaultRustic
               ? defaultRustic.name
@@ -177,6 +192,10 @@ export default function App() {
           '/src/assets/images/menu_cafe_tapioca_1794763143931.jpg';
         return {
           ...item,
+          category:
+            item.category === 'Café Regional' && defaultCombo
+              ? defaultCombo.category
+              : item.category,
           name:
             item.name === 'Café Regional com Pão de Queijo e Tapioca' &&
             defaultCombo
@@ -192,7 +211,87 @@ export default function App() {
           videoUrl: item.videoUrl || defaultCombo?.videoUrl,
         };
       }
-      return item;
+      if (item.id === 'sucos-refrigerantes-gosto-rm') {
+        const defaultDrinksCard = DEFAULT_MENU_ITEMS.find(
+          (d) => d.id === 'sucos-refrigerantes-gosto-rm',
+        );
+        const previousDrinksImage =
+          '/assets/aistudio/Product_commercial_showcase_floa__8202f296_2K_9d01401c.jpg';
+        const isPreviousImage =
+          !item.image || item.image === previousDrinksImage;
+        return {
+          ...item,
+          image:
+            isPreviousImage && defaultDrinksCard
+              ? defaultDrinksCard.image
+              : item.image,
+          imageFit: isPreviousImage ? 'contain' : item.imageFit,
+          backdropImage:
+            item.backdropImage || defaultDrinksCard?.backdropImage,
+        };
+      }
+      if (item.id === 'cafe-por-do-sol-rm') {
+        const defaultCoffeeCard = DEFAULT_MENU_ITEMS.find(
+          (d) => d.id === 'cafe-por-do-sol-rm',
+        );
+        return {
+          ...item,
+          backdropImage:
+            item.backdropImage || defaultCoffeeCard?.backdropImage,
+          backdropStyle:
+            item.backdropStyle || defaultCoffeeCard?.backdropStyle,
+          showFooterPrice:
+            item.showFooterPrice ?? defaultCoffeeCard?.showFooterPrice,
+          santaSledImage:
+            item.santaSledImage || defaultCoffeeCard?.santaSledImage,
+          footerPricesOnSled:
+            item.footerPricesOnSled ?? defaultCoffeeCard?.footerPricesOnSled,
+          footerPriceOptions: defaultCoffeeCard?.footerPriceOptions ?? item.footerPriceOptions,
+        };
+      }
+      if (item.id === 'pao-crocante-banana-frita-rm') {
+        const defaultBananaCard = DEFAULT_MENU_ITEMS.find(
+          (d) => d.id === 'pao-crocante-banana-frita-rm',
+        );
+        const isOldName =
+          item.name === 'Pão crocante com banana frita da manhã RM';
+        return {
+          ...item,
+          name:
+            isOldName && defaultBananaCard ? defaultBananaCard.name : item.name,
+          subtitle:
+            isOldName && defaultBananaCard
+              ? defaultBananaCard.subtitle
+              : item.subtitle,
+          description:
+            isOldName && defaultBananaCard
+              ? defaultBananaCard.description
+              : item.description,
+          footerPriceOptions:
+            defaultBananaCard?.footerPriceOptions ?? item.footerPriceOptions,
+        };
+      }
+      const defaultMatch = DEFAULT_MENU_ITEMS.find((d) => d.id === item.id);
+      const normalizedItem =
+        (item.category as string) === 'Salgados Variados'
+          ? { ...item, category: 'Salgados e Sucos variados' as const }
+          : item;
+      if (defaultMatch?.footerPricesOnSled && !normalizedItem.footerPricesOnSled) {
+        return {
+          ...normalizedItem,
+          price: normalizedItem.price || defaultMatch.price,
+          showFooterPrice:
+            normalizedItem.showFooterPrice ?? defaultMatch.showFooterPrice,
+          santaSledImage:
+            normalizedItem.santaSledImage || defaultMatch.santaSledImage,
+          footerPricesOnSled: defaultMatch.footerPricesOnSled,
+          footerPriceOptions:
+            normalizedItem.footerPriceOptions?.length
+              ? normalizedItem.footerPriceOptions
+              : defaultMatch.footerPriceOptions,
+        };
+      }
+      return normalizedItem;
     });
 
     const addedDefaults = [
@@ -201,8 +300,24 @@ export default function App() {
       'pao-doce-goiabada-rm',
       'pequenos-fofinhos-rm',
       'bolos-variados-rm',
-      'salgados-refrigerantes-sucos-rm',
       'picoles-sorvetes-rm',
+      'sucos-refrigerantes-gosto-rm',
+      'cafe-por-do-sol-rm',
+      'nescau-forca-manha-rm',
+      'pao-crocante-ovo-rm',
+      'pao-crocante-queijo-ovo-rm',
+      'pao-crocante-banana-frita-rm',
+      'pao-crocante-caboquinho-rm',
+      'misto-simples-completo-rm',
+      'tapioca-crocante-manha-rm',
+      'tapioca-crocante-banana-frita-rm',
+      'sucos-naturais-manha-rm',
+      'acai-copo-200ml-rm',
+      'coca-cola-lata-350ml-rm',
+      'coca-cola-pet-1l-rm',
+      'refrigerante-bare-rm',
+      'refrigerante-bare-2l-rm',
+      'sucos-kapo-rm',
     ]
       .map((id) => DEFAULT_MENU_ITEMS.find((d) => d.id === id))
       .filter(
@@ -265,17 +380,33 @@ export default function App() {
     [cart],
   );
 
-  const handleAddToCart = (item: MenuItem) => {
+  const handleAddToCart = (item: MenuItem, optionKey?: string) => {
+    const options = getItemOrderOptions(item);
+    const chosen =
+      (optionKey ? options.find((opt) => opt.key === optionKey) : undefined) ??
+      options[0];
+    const entryKey = `${item.id}::${chosen.key}`;
+
     setCart((prev) => {
-      const existing = prev.find((entry) => entry.item.id === item.id);
+      const existing = prev.find((entry) => entry.entryKey === entryKey);
       if (existing) {
         return prev.map((entry) =>
-          entry.item.id === item.id
+          entry.entryKey === entryKey
             ? { ...entry, quantity: entry.quantity + 1 }
             : entry,
         );
       }
-      return [...prev, { item, quantity: 1 }];
+      return [
+        ...prev,
+        {
+          entryKey,
+          item,
+          quantity: 1,
+          selectedOptionKey: chosen.key,
+          selectedLabel: chosen.label,
+          unitPrice: chosen.price,
+        },
+      ];
     });
   };
 
@@ -285,16 +416,91 @@ export default function App() {
     setOrderDrawerOpen(true);
   };
 
-  const handleUpdateQty = (itemId: string, delta: number) => {
+  const handleUpdateQty = (entryKey: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((entry) =>
-          entry.item.id === itemId
+          entry.entryKey === entryKey
             ? { ...entry, quantity: entry.quantity + delta }
             : entry,
         )
         .filter((entry) => entry.quantity > 0),
     );
+  };
+
+  const handleRemoveCartItem = (entryKey: string) => {
+    setCart((prev) => prev.filter((entry) => entry.entryKey !== entryKey));
+  };
+
+  const handleChangeCartOption = (entryKey: string, nextOptionKey: string) => {
+    setCart((prev) => {
+      const current = prev.find((entry) => entry.entryKey === entryKey);
+      if (!current || current.isCustom) return prev;
+      const options = getItemOrderOptions(current.item);
+      const chosen = options.find((opt) => opt.key === nextOptionKey);
+      if (!chosen) return prev;
+
+      const nextEntryKey = `${current.item.id}::${chosen.key}`;
+      if (nextEntryKey === entryKey) return prev;
+
+      const duplicate = prev.find((entry) => entry.entryKey === nextEntryKey);
+      if (duplicate) {
+        return prev
+          .map((entry) =>
+            entry.entryKey === nextEntryKey
+              ? { ...entry, quantity: entry.quantity + current.quantity }
+              : entry,
+          )
+          .filter((entry) => entry.entryKey !== entryKey);
+      }
+
+      return prev.map((entry) =>
+        entry.entryKey === entryKey
+          ? {
+              ...entry,
+              entryKey: nextEntryKey,
+              selectedOptionKey: chosen.key,
+              selectedLabel: chosen.label,
+              unitPrice: chosen.price,
+            }
+          : entry,
+      );
+    });
+  };
+
+  const handleAddCustomOrderItem = (
+    title: string,
+    quantity: number,
+    unitPriceRaw: string,
+  ) => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return;
+    const safeQty = Math.max(1, Math.floor(quantity) || 1);
+    const normalizedPrice = normalizeBRLPrice(unitPriceRaw);
+    const customId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const customItem: MenuItem = {
+      id: customId,
+      name: cleanTitle,
+      category: 'Café Regional',
+      subtitle: 'Solicitação personalizada',
+      description: cleanTitle,
+      price: normalizedPrice,
+      unitLabel: 'Unidade',
+      image: config.logoUrl,
+    };
+
+    setCart((prev) => [
+      ...prev,
+      {
+        entryKey: customId,
+        item: customItem,
+        quantity: safeQty,
+        selectedLabel: '',
+        unitPrice: normalizedPrice,
+        isCustom: true,
+      },
+    ]);
   };
 
   const handleInquiryPromo = () => {
@@ -315,6 +521,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-transparent text-stone-900 dark:text-[#F5F2EB] transition-colors duration-200">
+      <CanvaMotionInitializer />
       <GlobalVideoBackground
         posterImage={config.heroImage}
         businessName={config.businessName}
@@ -367,9 +574,14 @@ export default function App() {
         isOpen={orderDrawerOpen}
         onClose={() => setOrderDrawerOpen(false)}
         config={config}
+        menuItems={menuItems}
         cart={cart}
         initialNote={orderNote}
+        onAddToCart={handleAddToCart}
         onUpdateQty={handleUpdateQty}
+        onRemoveItem={handleRemoveCartItem}
+        onChangeOption={handleChangeCartOption}
+        onAddCustomItem={handleAddCustomOrderItem}
         onClearCart={() => setCart([])}
         onSaveWhatsappNumber={(num) =>
           setConfig((prev) => ({ ...prev, whatsappNumber: num }))

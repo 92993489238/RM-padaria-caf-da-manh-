@@ -3,7 +3,7 @@ export type MenuCategory =
   | 'Pães'
   | 'Bolos & Folhados'
   | 'Café Regional'
-  | 'Salgados Variados'
+  | 'Salgados e Sucos variados'
   | 'Sobremesa';
 
 export interface MenuItem {
@@ -20,6 +20,15 @@ export interface MenuItem {
   muteAudio?: boolean;
   customAudioText?: string;
   customAudioVoice?: string;
+  boldTitle?: boolean;
+  imagePosition?: string;
+  imageFit?: 'cover' | 'contain';
+  backdropImage?: string;
+  backdropStyle?: 'soft-dark' | 'crisp';
+  showFooterPrice?: boolean;
+  footerPriceOptions?: Array<{ label: string; price: string }>;
+  santaSledImage?: string;
+  footerPricesOnSled?: boolean;
   featured?: boolean;
 }
 
@@ -41,8 +50,13 @@ export interface TestimonialItem {
 }
 
 export interface CartEntry {
+  entryKey: string;
   item: MenuItem;
   quantity: number;
+  selectedOptionKey?: string;
+  selectedLabel?: string;
+  unitPrice: string;
+  isCustom?: boolean;
 }
 
 export interface BakeryConfig {
@@ -53,6 +67,8 @@ export interface BakeryConfig {
   openingHours: string;
   /** Format: 5592999999999 (country + DDD + number). Empty by default so no fake phone is invented. */
   whatsappNumber: string;
+  /** Optional real delivery fee (e.g. "R$ 5,00"). Empty by default — never invent values. */
+  deliveryFee?: string;
   instagramHandle: string;
   logoUrl: string;
   themeMode: 'dark' | 'light';

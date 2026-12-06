@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
 import { BakeryConfig } from '../types/bakery';
+import { CanvaText } from './CanvaMotion';
 
 interface LocationMapSectionProps {
   config: BakeryConfig;
@@ -27,15 +28,24 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Contact & Location Details */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            <p
+            <CanvaText
+              as="p"
+              text="Localização & Contato"
+              variant="deslocar"
+              mode="ambos"
+              trigger="scroll"
               className="text-xs font-semibold tracking-wide mb-2"
               style={{ color: config.accentColor }}
-            >
-              Localização & Contato
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-6">
-              Atendimento em {config.cityLabel}
-            </h2>
+            />
+            <CanvaText
+              as="h2"
+              text={`Atendimento em ${config.cityLabel}`}
+              variant="subir"
+              mode="entrando"
+              trigger="scroll"
+              repeat={true}
+              className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance mb-6"
+            />
 
             <div className="space-y-5 border-y border-stone-200 dark:border-white/10 py-6 mb-8">
               <div className="flex items-start gap-3">
@@ -76,6 +86,8 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
               <button
                 type="button"
                 onClick={onOpenOrderDrawer}
+                data-canva-btn="zoom shine pulse pop particles magnetic color-shift"
+                data-anim-mode="entrando"
                 style={{ backgroundColor: config.accentColor }}
                 className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-md text-sm font-semibold text-[#11100F] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
               >
@@ -87,6 +99,8 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
                 href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-canva-btn="slide-up shine pop magnetic color-shift"
+                data-anim-mode="entrando"
                 className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-md text-sm font-medium border border-stone-300 dark:border-white/15 text-stone-800 dark:text-[#F5F2EB] hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors whitespace-nowrap"
               >
                 Abrir no Google Maps

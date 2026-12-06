@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { BakeryConfig } from '../types/bakery';
+import { CanvaText } from './CanvaMotion';
 
 interface NavbarProps {
   config: BakeryConfig;
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoVideoError, setLogoVideoError] = useState(false);
+  const [brandReplayKey, setBrandReplayKey] = useState(0);
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 dark:border-white/10 bg-[#F8F6F1]/85 dark:bg-[#0F0E0D]/80 backdrop-blur-md transition-colors">
@@ -31,6 +33,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#inicio"
+          onMouseEnter={() => setBrandReplayKey((k) => k + 1)}
+          onClick={() => setBrandReplayKey((k) => k + 1)}
           className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D99B38] rounded"
         >
           <span
@@ -86,9 +90,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               </svg>
             )}
           </span>
-          <span className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-stone-900 dark:text-[#F5F2EB] whitespace-nowrap shrink-0">
-            {config.businessName}
-          </span>
+          <CanvaText
+            as="span"
+            text={config.businessName}
+            variant="teclado"
+            mode="entrando"
+            trigger="mount"
+            delayMs={180}
+            staggerMs={42}
+            replayKey={brandReplayKey}
+            className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-stone-900 dark:text-[#F5F2EB] whitespace-nowrap shrink-0"
+          />
         </a>
 
         {/* Zone 2: 5 concise single-line navigation links */}
@@ -100,6 +112,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               key={link.href}
               href={link.href}
+              data-canva-btn="color-shift"
+              data-anim-trigger="mount"
               className="whitespace-nowrap shrink-0 py-1 hover:text-stone-950 dark:hover:text-[#F5F2EB] border-b border-transparent hover:border-current transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D99B38]"
             >
               {link.label}
@@ -112,6 +126,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <motion.button
             type="button"
             onClick={onOpenOrderDrawer}
+            data-canva-btn="shine pulse pop particles color-shift"
+            data-anim-trigger="mount"
             title={
               config.whatsappNumber
                 ? `Pedir no WhatsApp (${config.whatsappNumber})`

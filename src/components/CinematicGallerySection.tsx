@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Expand, Pause, Play, X } from 'lucide-react'
 import { BakeryConfig, GalleryItem } from '../types/bakery';
 import { CulinaryVideoPlayer } from './CulinaryVideoPlayer';
 import { ResilientImage } from './ResilientImage';
+import { CanvaText } from './CanvaMotion';
 
 interface CinematicGallerySectionProps {
   config: BakeryConfig;
@@ -67,15 +68,24 @@ export const CinematicGallerySection: React.FC<CinematicGallerySectionProps> = (
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p
+            <CanvaText
+              as="p"
+              text="Galeria & Vídeo da Fornada"
+              variant="deslocar"
+              mode="ambos"
+              trigger="scroll"
               className="text-xs font-semibold tracking-wide mb-2"
               style={{ color: config.accentColor }}
-            >
-              Galeria & Vídeo da Fornada
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance">
-              Bastidores do Forno e Confeitaria
-            </h2>
+            />
+            <CanvaText
+              as="h2"
+              text="Bastidores do Forno e Confeitaria"
+              variant="subir"
+              mode="entrando"
+              trigger="scroll"
+              repeat={true}
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 dark:text-[#F5F2EB] text-balance"
+            />
           </div>
 
           {!embedUrl && items.length > 1 && (
@@ -83,6 +93,8 @@ export const CinematicGallerySection: React.FC<CinematicGallerySectionProps> = (
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
+                data-canva-btn="zoom shine pop color-shift"
+                data-anim-mode="entrando"
                 className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-md text-xs font-medium border border-stone-300 dark:border-white/15 text-stone-800 dark:text-[#F5F2EB] hover:bg-stone-200/60 dark:hover:bg-white/5 cursor-pointer whitespace-nowrap"
               >
                 {isPlaying ? (
@@ -205,10 +217,14 @@ export const CinematicGallerySection: React.FC<CinematicGallerySectionProps> = (
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
             {items.map((item, idx) => {
               const isSelected = idx === reelIndex && !embedUrl;
+              const isOddTrailing =
+                items.length % 2 === 1 && idx === items.length - 1;
               return (
                 <div
                   key={item.id}
-                  className={`group relative rounded-xl overflow-hidden border bg-[#141210] aspect-[4/3] ${
+                  className={`group relative rounded-xl overflow-hidden border bg-[#141210] ${
+                    isOddTrailing ? 'col-span-2 aspect-video' : 'aspect-[4/3]'
+                  } ${
                     isSelected
                       ? 'border-[#D99B38]'
                       : 'border-stone-200 dark:border-white/10'
